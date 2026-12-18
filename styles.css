@@ -106,11 +106,12 @@ h1 {
   text-shadow: 0 0 10px var(--neon2);
 }
 #time {
-  margin: clamp(.6rem, 3.3vw, 1.275rem) 0 clamp(1rem, 5.5vw, 2.125rem);
+  margin: clamp(.6rem, 3.3vw, 1.275rem) 0 .5rem;
+  color: var(--time-color, var(--text));  /* --time-color задаёт кнопка «Цвет» */
   font-size: clamp(4rem, 22vw, 8.5rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 8px var(--neon), 0 0 28px var(--neon), 3px 0 0 color-mix(in srgb, var(--neon2) 60%, transparent);
+  text-shadow: 0 0 8px var(--time-color, var(--neon)), 0 0 28px var(--time-color, var(--neon)), 3px 0 0 color-mix(in srgb, var(--neon2) 60%, transparent);
   animation: breathe 6s ease-in-out infinite;
 }
 @keyframes breathe { 50% { filter: brightness(1.25); } }

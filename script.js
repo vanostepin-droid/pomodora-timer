@@ -51,6 +51,13 @@ function cancelBeep() {
   beeps = [];
 }
 
+// Случайный цвет цифр. Оттенок сдвигается минимум на 60°, чтобы смена была заметна.
+let hue = Math.random() * 360;
+$('color').onclick = () => {
+  hue = (hue + 60 + Math.random() * 240) % 360;
+  $('time').style.setProperty('--time-color', `hsl(${Math.round(hue)} 100% 65%)`);
+};
+
 function render() {
   const ms = timer ? Math.max(0, endAt - Date.now()) : left;
   const sec = Math.ceil(ms / 1000);
