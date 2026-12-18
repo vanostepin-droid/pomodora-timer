@@ -21,9 +21,15 @@
     <button id="start">Старт</button>
     <button id="pause" disabled>Пауза</button>
     <button id="reset">Сброс</button>
+    <button id="game-toggle" aria-expanded="false" aria-controls="game">Игра</button>
+    <section id="game" hidden>
+      <canvas id="game-canvas" tabindex="0" aria-label="Игра «Блоха»: прыжок — пробел, стрелка вверх или клик"></canvas>
+      <div id="game-score" aria-live="off"></div>
+    </section>
   </main>
 </div>
 
 <script src="script.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
