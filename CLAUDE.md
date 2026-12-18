@@ -1,0 +1,21 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Running
+
+A static Pomodoro timer: `index.html`, `styles.css`, `script.js`. There is no build step, package manager, linter or test suite. Open `index.html` directly in a browser (PowerShell: `start index.html`) and reload to see changes.
+
+## Constraints
+
+- Plain HTML, CSS and JS without libraries, with CSS and JS kept in their own files.
+- UI text and code comments are in Russian.
+- The Reset button stays a gray solid pill, deliberately unlike the other cyberpunk-styled buttons.
+
+## Architecture
+
+**Timer state (`script.js`).** While running, the source of truth is `endAt`, an absolute timestamp; while paused, it is `left`, the remaining milliseconds. `timer !== null` means running. The 200 ms interval only checks and redraws, so never count time by decrementing per tick: background tabs throttle timers. `tick()` loops over phase changes to catch up after the computer has slept, and phases then alternate on their own without a button press. `render()` derives all DOM state (time, phase title, `document.title`, button disabled flags, `body.rest`) from these variables.
+
+**Sound.** The end-of-phase beep is scheduled in advance on the `AudioContext` clock (`scheduleBeep`), not played from `tick()`, so it is on time in a minimized tab. Any action that stops or resets the timer must call `cancelBeep()`. The `AudioContext` is created in the Start click handler because browsers require a user gesture.
+
+**Theming (`styles.css`).** JS changes the look only by toggling `body.rest`, which swaps `--neon` and `--neon2`. All color values live in `:root` (see `.claude/rules/ui.md` for the style rules). `--neon` and `--neon2` are declared with `@property` so the palette cross-fades between work and rest. Use these variables for new colored elements so they follow the phase.

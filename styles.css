@@ -1,0 +1,144 @@
+/* @property позволяет плавно перетекать цветам при смене работы и отдыха */
+@property --neon  { syntax: '<color>'; inherits: true; initial-value: #ff2a9d; }
+@property --neon2 { syntax: '<color>'; inherits: true; initial-value: #00e5ff; }
+
+:root {
+  --work-neon: #ff2a9d;    /* работа: розовый и голубой */
+  --work-neon2: #00e5ff;
+  --rest-neon: #2dffb3;    /* отдых: зелёный и фиолетовый */
+  --rest-neon2: #7a5cff;
+  --bg: #07060f;
+  --text: #eafcff;
+  --blob: #5b21ff;
+  --panel: #0c0a1ae0;
+  --mask: #000;            /* маска: важна только непрозрачность */
+  --white: #fff;
+  --reset-bg: #55555f;
+  --reset-bg-hover: #3c3c45;
+  --reset-border: #b9b9c4;
+}
+
+body {
+  --neon: var(--work-neon);
+  --neon2: var(--work-neon2);
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Bahnschrift, "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+  transition: --neon 2s, --neon2 2s;
+}
+body.rest {
+  --neon: var(--rest-neon);
+  --neon2: var(--rest-neon2);
+}
+
+/* ---------- Фон ---------- */
+.bg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+
+/* Три световых пятна медленно плывут и меняют форму */
+.blob {
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 45% 55% 60% 40%;
+  filter: blur(5rem);
+  opacity: .38;
+  animation: flow 22s ease-in-out infinite alternate;
+}
+.blob:nth-child(1) { top: -20vmax; left: -15vmax; background: var(--neon); }
+.blob:nth-child(2) { right: -20vmax; bottom: -20vmax; background: var(--neon2); animation-duration: 28s; animation-delay: -9s; }
+.blob:nth-child(3) { top: 25%; left: 30%; width: 40vmax; height: 40vmax; background: var(--blob); animation-duration: 34s; animation-delay: -17s; }
+
+@keyframes flow {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); border-radius: 45% 55% 60% 40%; }
+  50%  { transform: translate(12vw, 8vh) rotate(90deg) scale(1.15); border-radius: 60% 40% 35% 65%; }
+  100% { transform: translate(-8vw, 14vh) rotate(180deg) scale(.9); border-radius: 35% 65% 55% 45%; }
+}
+
+/* Неоновая сетка, уходящая к горизонту */
+.grid {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 45vh;
+  transform: perspective(18.75rem) rotateX(60deg);
+  transform-origin: bottom;
+  background:
+    linear-gradient(var(--neon2) 1px, transparent 1px) 0 0 / 100% 3rem,
+    linear-gradient(90deg, var(--neon2) 1px, transparent 1px) 0 0 / 3rem 100%;
+  opacity: .3;
+  mask-image: linear-gradient(transparent, var(--mask));
+  animation: drive 4s linear infinite;
+}
+@keyframes drive { to { background-position: 0 3rem, 0 0; } }
+
+/* ---------- Панель ---------- */
+.frame {
+  position: relative;
+  width: min(92vw, 32.5rem);
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--neon) 55%, transparent));
+}
+main {
+  padding: 2.2rem 1rem 2rem;
+  /* срезанные углы */
+  clip-path: polygon(1.75rem 0, 100% 0, 100% calc(100% - 1.75rem), calc(100% - 1.75rem) 100%, 0 100%, 0 1.75rem);
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    linear-gradient(120deg, var(--neon), var(--neon2), var(--neon)) border-box;
+  border: 2px solid transparent;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: .66rem;
+  text-indent: .66rem;
+  text-transform: uppercase;
+  color: var(--neon2);
+  text-shadow: 0 0 10px var(--neon2);
+}
+#time {
+  margin: clamp(.6rem, 3.3vw, 1.275rem) 0 clamp(1rem, 5.5vw, 2.125rem);
+  font-size: clamp(4rem, 22vw, 8.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 8px var(--neon), 0 0 28px var(--neon), 3px 0 0 color-mix(in srgb, var(--neon2) 60%, transparent);
+  animation: breathe 6s ease-in-out infinite;
+}
+@keyframes breathe { 50% { filter: brightness(1.25); } }
+
+/* ---------- Кнопки ---------- */
+button {
+  margin: .3125rem;
+  padding: .75rem 1.5rem;
+  border: 0;
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--neon2) 10%, transparent);
+  box-shadow: inset 0 0 0 1px var(--neon2), inset 0 0 14px color-mix(in srgb, var(--neon2) 40%, transparent);
+  color: var(--neon2);
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: .15rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .3s, color .3s, opacity .3s;
+}
+button:hover:enabled { background: var(--neon2); color: var(--bg); }
+button:focus-visible { outline: 2px solid var(--white); outline-offset: -.3125rem; }
+button:disabled { opacity: .3; cursor: default; }
+
+/* «Сброс»: серая сплошная «таблетка», чтобы отличалась от остальных кнопок */
+#reset {
+  border-radius: 999rem;
+  background: var(--reset-bg);
+  box-shadow: inset 0 0 0 1px var(--reset-border);
+  color: var(--white);
+}
+#reset:hover { background: var(--reset-bg-hover); color: var(--white); }
