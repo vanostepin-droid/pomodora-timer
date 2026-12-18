@@ -23,8 +23,13 @@
     <button id="reset">Сброс</button>
     <button id="game-toggle" aria-expanded="false" aria-controls="game">Игра</button>
     <section id="game" hidden>
-      <canvas id="game-canvas" tabindex="0" aria-label="Игра «Блоха»: прыжок — пробел, стрелка вверх или клик"></canvas>
+      <canvas id="game-canvas" tabindex="0" aria-label="Игра «Блоха»: бегущий персонаж, прыжок — пробел, стрелка вверх или клик"></canvas>
       <div id="game-score" aria-live="off"></div>
+      <div id="heroes" role="group" aria-label="Персонаж">
+        <button data-hero="flea" aria-pressed="true">Блоха</button>
+        <button data-hero="cat" aria-pressed="false">Кот</button>
+        <button data-hero="robot" aria-pressed="false">Робот</button>
+      </div>
     </section>
   </main>
 </div>

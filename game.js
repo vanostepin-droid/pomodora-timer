@@ -5,6 +5,7 @@
   const toggle = document.getElementById('game-toggle');
   const canvas = document.getElementById('game-canvas');
   const scoreEl = document.getElementById('game-score');
+  const heroButtons = document.querySelectorAll('#heroes button');
   const ctx = canvas.getContext('2d');
 
   const H = 110;            // высота поля в логических единицах
@@ -32,8 +33,14 @@
   let nextGap = 0;          // сколько проехать до следующего гребня
   let best = 0;
   let shownScore = '';
+  let hero = 'flea';        // выбранный персонаж
 
   try { best = Number(localStorage.getItem('flea-best')) || 0; } catch {}
+
+  function selectHero(name) {
+    hero = Object.hasOwn(HEROES, name) ? name : 'flea';
+    heroButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hero === hero)));
+  }
 
   // Цвета берём из CSS-переменных: так игра меняет палитру вместе с фазой.
   function colors() {
@@ -125,12 +132,120 @@
     }
   }
 
-  function drawFlea(c, t) {
-    const base = GROUND - y;
-    const cx = FLEA_X + 13, cy = base - 10;
+  // Ломаная линия: лапы, усы, антенны.
+  function line(width, pts) {
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+    ctx.stroke();
+  }
+
+  function dot(x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Глаз цветом фона, после проигрыша — крестик.
+  function eye(c, x, y) {
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = c.bg;
+    ctx.fillStyle = c.bg;
+    if (state === 'over') {
+      line(1, [x - 1.5, y - 1, x + .5, y + 1]);
+      line(1, [x + .5, y - 1, x - 1.5, y + 1]);
+    } else {
+      dot(x, y, 1.1);
+    }
+  }
+
+  // Персонажи отличаются только рисунком: прыжок и хитбокс у всех общие.
+  // base — уровень ног, cx — середина тельца, swing — мах лап на бегу.
+  const HEROES = {
+    flea(c, cx, base, swing, air) {
+      const cy = base - 10;
+      // Мощная задняя лапа: бедро вверх-назад, голень к земле.
+      line(2.6, air
+        ? [cx - 5, cy + 4, cx - 12, cy + 2, cx - 18, base + 1]
+        : [cx - 5, cy + 4, cx - 11, cy - 2, cx - 14 + swing, base]);
+      // Средняя и передняя лапки.
+      line(1.6, air
+        ? [cx, cy + 7, cx - 3, base - 1]
+        : [cx, cy + 7, cx + 1 - swing, base]);
+      line(1.6, air
+        ? [cx + 6, cy + 5, cx + 10, cy + 8, cx + 12, base - 2]
+        : [cx + 6, cy + 5, cx + 9, cy + 8, cx + 8 + swing, base]);
+
+      // Тельце и голова.
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 11, 8, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      dot(cx + 11, cy + 1, 4);
+
+      // Усик и хоботок.
+      line(1, [cx + 13, cy - 2, cx + 18, cy - 7]);
+      line(1, [cx + 14, cy + 3, cx + 16, cy + 7]);
+
+      // Сегменты на спинке.
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = c.bg;
+      ctx.lineWidth = 1;
+      for (const dx of [-4, 1]) {
+        ctx.beginPath();
+        ctx.arc(cx + dx - 6, cy, 8, -0.7, 0.5);
+        ctx.stroke();
+      }
+      eye(c, cx + 12.5, cy);
+    },
+
+    cat(c, cx, base, swing, air) {
+      const cy = base - 10;
+      // Хвост трубой.
+      line(2.4, [cx - 9, cy, cx - 15, cy - 3, cx - 15 + swing / 2, cy - 11]);
+      // Четыре лапы: в прыжке вытянуты вперёд и назад.
+      for (const [x, dir] of [[-7, 1], [-3, -1], [4, 1], [8, -1]]) {
+        line(2, air
+          ? [cx + x, cy + 3, cx + x + (x < 0 ? -5 : 5), base - 2]
+          : [cx + x, cy + 3, cx + x + swing * dir, base]);
+      }
+      ctx.beginPath();
+      ctx.ellipse(cx - 1, cy + 1, 10, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Голова и уши.
+      dot(cx + 9, cy - 4, 6);
+      ctx.beginPath();
+      ctx.moveTo(cx + 4, cy - 7);
+      ctx.lineTo(cx + 5, cy - 14);
+      ctx.lineTo(cx + 9, cy - 9);
+      ctx.lineTo(cx + 13, cy - 14);
+      ctx.lineTo(cx + 14, cy - 7);
+      ctx.fill();
+      // Усы.
+      line(.7, [cx + 13, cy - 3, cx + 19, cy - 4]);
+      line(.7, [cx + 13, cy - 2, cx + 18, cy]);
+      eye(c, cx + 11, cy - 5);
+    },
+
+    robot(c, cx, base, swing, air) {
+      // Две ноги: в прыжке поджаты.
+      for (const [x, dir] of [[-4, 1], [5, -1]]) {
+        line(2.4, air
+          ? [cx + x, base - 7, cx + x + 3, base - 4, cx + x - 1, base - 2]
+          : [cx + x, base - 7, cx + x + swing * dir, base, cx + x + swing * dir + 3, base]);
+      }
+      ctx.fillRect(cx - 8, base - 16, 15, 10);  // корпус
+      ctx.fillRect(cx - 3, base - 24, 13, 7);   // голова
+      line(1, [cx + 1, base - 24, cx - 1, base - 28]);
+      dot(cx - 1, base - 28, 1.6);
+      // Рука.
+      line(1.6, [cx - 1, base - 12, cx + 6, base - 9 - swing / 2, cx + 12, base - 12]);
+      eye(c, cx + 6.5, base - 20.5);
+    },
+  };
+
+  function drawHero(c, t) {
     const running = state === 'playing' && y === 0;
-    const swing = running ? Math.sin(t * 30) * 3 : 0;
-    const air = y > 0;
 
     ctx.save();
     ctx.shadowColor = c.neon;
@@ -139,57 +254,7 @@
     ctx.fillStyle = c.neon;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-
-    const leg = (width, pts) => {
-      ctx.lineWidth = width;
-      ctx.beginPath();
-      ctx.moveTo(pts[0], pts[1]);
-      for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
-      ctx.stroke();
-    };
-
-    // Мощная задняя лапа: бедро вверх-назад, голень к земле.
-    leg(2.6, air
-      ? [cx - 5, cy + 4, cx - 12, cy + 2, cx - 18, base + 1]
-      : [cx - 5, cy + 4, cx - 11, cy - 2, cx - 14 + swing, base]);
-    // Средняя и передняя лапки.
-    leg(1.6, air
-      ? [cx, cy + 7, cx - 3, base - 1]
-      : [cx, cy + 7, cx + 1 - swing, base]);
-    leg(1.6, air
-      ? [cx + 6, cy + 5, cx + 10, cy + 8, cx + 12, base - 2]
-      : [cx + 6, cy + 5, cx + 9, cy + 8, cx + 8 + swing, base]);
-
-    // Тельце и голова.
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 11, 8, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(cx + 11, cy + 1, 4, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Усик и хоботок.
-    leg(1, [cx + 13, cy - 2, cx + 18, cy - 7]);
-    leg(1, [cx + 14, cy + 3, cx + 16, cy + 7]);
-
-    // Сегменты на спинке и глаз цветом фона.
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = c.bg;
-    ctx.fillStyle = c.bg;
-    ctx.lineWidth = 1;
-    for (const dx of [-4, 1]) {
-      ctx.beginPath();
-      ctx.arc(cx + dx - 6, cy, 8, -0.7, 0.5);
-      ctx.stroke();
-    }
-    if (state === 'over') {
-      leg(1, [cx + 11, cy - 1, cx + 13, cy + 1]);
-      leg(1, [cx + 13, cy - 1, cx + 11, cy + 1]);
-    } else {
-      ctx.beginPath();
-      ctx.arc(cx + 12.5, cy, 1.1, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    HEROES[hero](c, FLEA_X + 13, GROUND - y, running ? Math.sin(t * 30) * 3 : 0, y > 0);
     ctx.restore();
   }
 
@@ -224,7 +289,7 @@
     }
 
     obstacles.forEach(o => drawComb(o, c));
-    drawFlea(c, t);
+    drawHero(c, t);
 
     if (state !== 'playing') {
       ctx.fillStyle = c.text;
@@ -274,5 +339,16 @@
     canvas.focus();
     press();
   });
+  heroButtons.forEach(b => {
+    b.onclick = () => {
+      selectHero(b.dataset.hero);
+      try { localStorage.setItem('flea-hero', hero); } catch {}
+      canvas.focus();  // чтобы пробел сразу снова прыгал
+    };
+  });
+
+  // HEROES объявлен выше по файлу, поэтому сохранённый выбор читаем в конце.
+  try { selectHero(localStorage.getItem('flea-hero')); } catch {}
+
   window.addEventListener('resize', () => { if (!box.hidden) resize(); });
 })();

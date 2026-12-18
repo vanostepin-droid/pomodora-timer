@@ -148,6 +148,9 @@ button:disabled { opacity: .3; cursor: default; }
 /* Открытая игра: кнопка подсвечена, надпись не меняется, чтобы ряд кнопок не прыгал */
 #game-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--neon2) 35%, transparent); }
 #game { margin: 1.25rem .5rem 0; }
+/* Выбор персонажа: отмеченный подсвечен так же, как кнопка открытой игры */
+#heroes { margin-top: .6rem; }
+#heroes button[aria-pressed="true"]:not(:hover) { background: color-mix(in srgb, var(--neon2) 35%, transparent); }
 #game-canvas {
   display: block;
   width: 100%;
